@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Financeiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Dashboard Financeiro</h1>
+        <p>Controle de Gastos Pessoais</p>
+    </header>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Total Gasto</h3>
+            <span>
+                R$ {{ "%.2f"|format(total_gasto or 0) }}
+            </span>
+        </div>
+
+        <div class="card">
+            <h3>Quantidade de Despesas</h3>
+            <span>
+                {{ quantidade_despesas }}
+            </span>
+        </div>
+
+        <div class="card">
+            <h3>Média dos Gastos</h3>
+            <span>
+                R$ {{ "%.2f"|format(media_gastos or 0) }}
+            </span>
+        </div>
+
+    </section>
+
+    <section class="dashboard">
+
+        <div class="grafico">
+
+            <h2>Gastos por Categoria</h2>
+
+            <canvas id="graficoPizza"></canvas>
+
+        </div>
+
+        <div class="formulario">
+
+            <h2>Novo Gasto</h2>
+
+            <form action="/adicionar" method="POST">
+
+                <input
+                    type="text"
+                    name="categoria"
+                    placeholder="Categoria"
+                    required
+                >
+
+                <input
+                    type="text"
+                    name="descricao"
+                    placeholder="Descrição"
+                    required
+                >
+
+                <input
+                    type="number"
+                    step="0.01"
+                    name="valor"
+                    placeholder="Valor"
+                    required
+                >
+
+                <input
+                    type="date"
+                    name="data"
+                    required
+                >
+
+                <button type="submit">
+                    Adicionar Gasto
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <section class="tabela-gastos">
+
+        <h2>Gastos Cadastrados</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Categoria</th>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for gasto in gastos %}
+
+                <tr>
+                    <td>{{ gasto[0] }}</td>
+                    <td>{{ gasto[1] }}</td>
+                    <td>{{ gasto[2] }}</td>
+                    <td>R$ {{ gasto[3] }}</td>
+                    <td>{{ gasto[4] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const labels = {{ labels|tojson }};
+const valores = {{ valores|tojson }};
+
+const ctx = document.getElementById('graficoPizza');
+
+new Chart(ctx, {
+    type: "doughnut",
+
+    data: {
+        labels: labels,
+
+        datasets: [{
+            data: valores
+        }]
+    },
+
+    options: {
+        responsive: true,
+
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>
